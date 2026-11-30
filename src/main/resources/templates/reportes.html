@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reportes de ventas - AdventureWorks</title><link href="/app.css" rel="stylesheet">
+</head><body>
+<header><h1>Reportes de ventas</h1><p>Datos transaccionales de AdventureWorks2025</p></header>
+<main class="pagina">
+<nav><a href="/">Inicio</a><a href="/productos">Productos</a><a href="/pedidos">Pedidos</a><a href="/recomendaciones">Recomendaciones e IA</a></nav>
+<div class="tarjeta">
+  <h2>Filtros combinables</h2>
+  <p class="nota">Los ingresos mostrados corresponden a los importes de líneas de venta (sin impuestos ni envío). Cuando filtras por producto, se suma solo ese producto.</p>
+  <form action="/reportes" method="get">
+    <div class="form-grid">
+      <div><label>Fecha inicial</label><input type="date" name="desde" th:value="${filtros.desde}"></div>
+      <div><label>Fecha final</label><input type="date" name="hasta" th:value="${filtros.hasta}"></div>
+      <div><label>Producto</label><select name="producto"><option value="">Todos los productos</option>
+        <option th:each="p:${productos}" th:value="${p.id}" th:text="|${p.nombre} (${p.id})|" th:selected="${p.id == filtros.producto}"></option>
+      </select></div>
+      <div><label>ID de cliente</label><input type="number" name="cliente" min="1" placeholder="Todos" th:value="${filtros.cliente}"></div>
+      <div><label>Vendedor / empleado</label><select name="empleado"><option value="">Todos (incluye sin asignar)</option>
+        <option th:each="v:${vendedores}" th:value="${v.id}" th:text="|${v.nombre} (${v.id})|" th:selected="${v.id == filtros.empleado}"></option>
+      </select></div>
+      <div><label>Método de envío</label><select name="envio"><option value="">Todos</option>
+        <option th:each="m:${transportes}" th:value="${m.id}" th:text="${m.nombre}" th:selected="${m.id == filtros.envio}"></option>
+      </select></div>
+    </div>
+    <p><button type="submit">Aplicar filtros</button> <a class="boton secundario" href="/reportes">Restablecer</a></p>
+  </form>
+  <form action="/reportes/exportar.csv" method="get">
+    <input type="hidden" name="desde" th:value="${filtros.desde}"><input type="hidden" name="hasta" th:value="${filtros.hasta}">
+    <input type="hidden" name="producto" th:value="${filtros.producto}"><input type="hidden" name="cliente" th:value="${filtros.cliente}">
+    <input type="hidden" name="empleado" th:value="${filtros.empleado}"><input type="hidden" name="envio" th:value="${filtros.envio}">
+    <button class="secundario" type="submit">Exportar primeras 100 líneas a CSV</button>
+  </form>
+</div>
+<section class="resumen">
+  <div class="tarjeta"><div>Ventas (líneas)</div><div class="kpi" th:text="${kpis.ventas}">0</div></div>
+  <div class="tarjeta"><div>Pedidos distintos</div><div class="kpi" th:text="${kpis.pedidos}">0</div></div>
+  <div class="tarjeta"><div>Clientes distintos</div><div class="kpi" th:text="${kpis.clientes}">0</div></div>
+  <div class="tarjeta"><div>Unidades</div><div class="kpi" th:text="${kpis.unidades}">0</div></div>
+</section>
+<div class="form-grid">
+  <div class="tarjeta"><h2>Top 10 productos</h2>
+    <div th:each="fila:${topProductos}" class="grafico-fila"><span th:text="${fila.nombre}">Producto</span>
+      <div class="barra-fondo"><div class="barra" th:style="|width:${fila.ancho}%|"></div></div><strong th:text="${fila.ventas}">0</strong>
+    </div><p class="nota" th:if="${#lists.isEmpty(topProductos)}">Sin resultados para los filtros.</p>
+  </div>
+  <div class="tarjeta"><h2>Ventas por mes</h2>
+    <div th:each="fila:${meses}" class="grafico-fila"><span th:text="${fila.nombre}">Mes</span>
+      <div class="barra-fondo"><div class="barra" th:style="|width:${fila.ancho}%|"></div></div><strong th:text="${fila.ventas}">0</strong></div>
+  </div>
+  <div class="tarjeta"><h2>Ventas por método de envío</h2>
+    <div th:each="fila:${envios}" class="grafico-fila"><span th:text="${fila.nombre}">Método</span>
+      <div class="barra-fondo"><div class="barra" th:style="|width:${fila.ancho}%|"></div></div><strong th:text="${fila.ventas}">0</strong></div>
+  </div>
+  <div class="tarjeta"><h2>Top 10 clientes</h2>
+    <div th:each="fila:${clientes}" class="grafico-fila"><span th:text="${fila.nombre}">Cliente</span>
+      <div class="barra-fondo"><div class="barra" th:style="|width:${fila.ancho}%|"></div></div><strong th:text="${fila.ventas}">0</strong></div>
+  </div>
+</div>
+<div class="tarjeta table-wrap"><h2>Muestra de ventas (100 líneas)</h2>
+<table><thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente ID</th><th>Empleado ID</th><th>Envío</th><th>Producto</th><th>Cant.</th><th>Importe</th></tr></thead>
+<tbody><tr th:each="fila:${filas}"><td th:text="${fila.pedido}"></td><td th:text="${fila.fecha}"></td><td th:text="${fila.cliente}"></td><td th:text="${fila.empleado}"></td><td th:text="${fila.transporte}"></td><td th:text="${fila.producto}"></td><td th:text="${fila.cantidad}"></td><td th:text="${fila.importe}"></td></tr></tbody></table>
+</div>
+</main></body></html>

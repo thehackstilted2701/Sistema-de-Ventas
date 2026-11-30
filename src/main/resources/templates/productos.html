@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - AdventureWorks</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #183153;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #e8eef5;
+        }
+
+        a {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #183153;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Catálogo de Productos</h1>
+    <p>Sistema de Ventas - AdventureWorks</p>
+</header>
+
+<main>
+
+    <a href="/">Volver al inicio</a>
+
+    <h2>Productos registrados</h2>
+
+<p th:if="${mensaje}"
+   th:text="${mensaje}"
+   style="
+       background: #e5f5eb;
+       color: #17633b;
+       padding: 12px;
+       border-radius: 6px;
+   ">
+</p>
+
+<p th:if="${error}"
+   th:text="${error}"
+   style="
+       background: #ffe5e5;
+       color: #a32020;
+       padding: 12px;
+       border-radius: 6px;
+   ">
+</p>
+
+<a href="/productos/nuevo"
+   style="
+       background: #183153;
+       color: white;
+       padding: 12px 20px;
+       border-radius: 5px;
+       text-decoration: none;
+       margin-bottom: 20px;
+   ">
+    + Nuevo producto
+</a>
+
+<form th:action="@{/productos}" method="get"
+      style="margin-bottom: 20px;">
+
+    <input type="text"
+           name="buscar"
+           th:value="${buscar}"
+           placeholder="Buscar producto o código..."
+           style="padding: 12px; width: 300px;">
+
+    <button type="submit"
+            style="padding: 12px 20px; cursor: pointer;">
+        Buscar
+    </button>
+
+    <a href="/productos"
+       style="margin-left: 12px;">
+        Limpiar
+    </a>
+</form>
+
+    
+    <p th:text="|Productos encontrados: ${totalProductos}|">
+    Productos encontrados
+    </p>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Precio de lista</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="producto : ${productos}">
+                <td th:text="${producto.id}"></td>
+                <td th:text="${producto.codigo}"></td>
+                <td th:text="${producto.nombre}"></td>
+                <td th:text="${producto.precio}"></td>
+                <td>
+                
+<td>
+    <a th:href="@{/productos/editar/{id}(id=${producto.id})}">
+        Editar
+    </a>
+
+    <form
+        th:if="${#strings.startsWith(producto.codigo, 'TEST-WEB-')}"
+        th:action="@{/productos/eliminar/{id}(id=${producto.id})}"
+        method="post"
+        style="display: inline; margin-left: 12px;"
+        onsubmit="return confirm('¿Eliminar este producto?');">
+
+        <button type="submit"
+                style="
+                    background: #b42318;
+                    color: white;
+                    border: none;
+                    padding: 7px 12px;
+                    border-radius: 4px;
+                    cursor: pointer;
+                ">
+            Eliminar
+        </button>
+    </form>
+</td>
+
+
+            </tr>
+        </tbody>
+    </table>
+
+<div style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 25px;
+">
+
+    <a th:if="${pagina > 1}"
+       th:href="@{/productos(buscar=${buscar}, pagina=${pagina - 1})}">
+        Anterior
+    </a>
+
+    <span th:text="|Página ${pagina} de ${totalPaginas}|">
+        Página 1 de 1
+    </span>
+
+    <a th:if="${pagina < totalPaginas}"
+       th:href="@{/productos(buscar=${buscar}, pagina=${pagina + 1})}">
+        Siguiente
+    </a>
+
+</div>
+
+<p th:if="${totalProductos == 0}"
+   style="text-align: center; padding: 20px;">
+    No se encontraron productos.
+</p>
+
+</main>
+
+</body>
+</html>

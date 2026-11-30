@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recomendaciones - AdventureWorks</title><link rel="stylesheet" href="/app.css"></head><body>
+<header><h1>Análisis y recomendaciones comerciales</h1><p>Sistema de Ventas · AdventureWorks2025</p></header>
+<main class="pagina"><nav><a href="/">Inicio</a><a href="/reportes">Reportes</a><a href="/pedidos">Pedidos</a></nav>
+<div class="tarjeta"><h2>Origen de las recomendaciones</h2><p><strong th:text="${resultado.origen}"></strong></p>
+<p class="nota" th:text="|Modelo: ${resultado.modelo}|"></p>
+<p class="nota">Si no se configura Ollama, esta pantalla emplea reglas comerciales explícitas y no afirma que sean resultados de una IA.</p></div>
+<div class="tarjeta"><h2>Recomendaciones sobre los datos históricos</h2><div style="white-space:pre-wrap;line-height:1.8" th:text="${resultado.texto}"></div></div>
+</main></body></html>

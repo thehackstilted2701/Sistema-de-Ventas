@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Pedidos - AdventureWorks</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #183153;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #e8eef5;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        a {
+            color: #183153;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Gestión de Pedidos</h1>
+    <p>Sistema de Ventas - AdventureWorks</p>
+</header>
+
+<main>
+
+    <p><a href="/">Volver al inicio</a></p>
+
+    <div class="contenedor">
+
+        <h2>Pedidos registrados</h2>
+        <p>Mostrando los últimos 30 pedidos por ID (o coincidencias con la búsqueda).</p>
+        <p><a href="/pedidos/nuevo" style="display:inline-block;background:#183153;color:white;padding:12px;border-radius:5px;text-decoration:none">+ Nuevo pedido</a></p>
+        <p th:if="${mensaje}" th:text="${mensaje}" style="background:#e5f5eb;padding:12px;color:#17633b"></p>
+        <p th:if="${error}" th:text="${error}" style="background:#ffe5e5;padding:12px;color:#a32020"></p>
+        <form method="get" th:action="@{/pedidos}" style="display:flex;gap:8px;margin:12px 0">
+          <input name="buscar" th:value="${buscar}" placeholder="Buscar por número o ID de pedido" style="min-width:220px;padding:10px">
+          <button type="submit">Buscar</button> <a href="/pedidos">Limpiar</a>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Número de pedido</th>
+                    <th>Fecha</th>
+                    <th>Cliente ID</th>
+                    <th>Método de envío ID</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="pedido : ${pedidos}">
+                    <td th:text="${pedido.id}"></td>
+                    <td th:text="${pedido.numero}"></td>
+                    <td th:text="${pedido.fecha}"></td>
+                    <td th:text="${pedido.cliente}"></td>
+                    <td th:text="${pedido.metodoEnvio}"></td>
+                    <td th:text="${pedido.total}"></td>
+                    <td><a th:href="@{/pedidos/{id}(id=${pedido.id})}">Ver detalles</a></td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

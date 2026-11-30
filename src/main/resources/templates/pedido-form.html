@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title th:text="${modoEditar} ? 'Editar pedido' : 'Nuevo pedido'">Pedido</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header><h1 th:text="${modoEditar} ? 'Editar pedido' : 'Registrar pedido nuevo'">Pedido</h1><p>Sistema de Ventas · AdventureWorks</p></header>
+<main class="pagina">
+<p><a href="/pedidos">← Volver a pedidos</a></p>
+<div class="tarjeta">
+<p class="nota">Solo se pueden editar y eliminar pedidos creados desde esta aplicación. Para crear uno, se usa un cliente que ya tenga direcciones registradas en pedidos históricos. Los precios se obtienen de SQL Server.</p>
+<form th:action="${modoEditar} ? @{/pedidos/{id}/actualizar(id=${pedido.id})} : @{/pedidos/guardar}" method="post">
+  <div class="form-grid">
+    <div>
+      <label for="clienteId">Cliente con historial de pedidos</label>
+      <select id="clienteId" name="clienteId" th:disabled="${modoEditar}" required>
+        <option value="">Selecciona un cliente</option>
+        <option th:each="c:${clientes}" th:value="${c.id}"
+                th:text="|${c.nombre} (ID ${c.id})|"
+                th:selected="${modoEditar and c.id == pedido.clienteId}"></option>
+      </select>
+      <p class="nota" th:if="${modoEditar}">El cliente no se cambia para conservar las direcciones originales.</p>
+    </div>
+    <div>
+      <label for="envioId">Método de envío</label>
+      <select id="envioId" name="envioId" required>
+        <option th:each="m:${transportes}" th:value="${m.id}" th:text="${m.nombre}"
+                th:selected="${modoEditar and m.id == pedido.envioId}"></option>
+      </select>
+    </div>
+  </div>
+  <h2>Productos</h2>
+  <p class="nota">Puedes agregar varias líneas. Máximo 15 líneas y 1,000 unidades por línea. Se utiliza la oferta válida «No Discount» y el precio de lista almacenado en AdventureWorks.</p>
+  <div id="lineas">
+    <div class="linea" th:if="${!modoEditar}">
+      <div><label>Producto</label><select name="productoId" required>
+        <option th:each="p:${productos}" th:value="${p.id}" th:text="|${p.nombre} · ${p.codigo} · ${p.precio}|">Producto</option>
+      </select></div>
+      <div><label>Cantidad</label><input name="cantidad" type="number" value="1" min="1" max="1000" required></div>
+      <button type="button" class="secundario quitar" onclick="quitarLinea(this)">Quitar</button>
+    </div>
+    <div class="linea" th:if="${modoEditar}" th:each="l:${lineas}">
+      <div><label>Producto</label><select name="productoId" required>
+        <option th:each="p:${productos}" th:value="${p.id}" th:text="|${p.nombre} · ${p.codigo} · ${p.precio}|"
+                th:selected="${p.id == l.productoId}">Producto</option>
+      </select></div>
+      <div><label>Cantidad</label><input name="cantidad" type="number" th:value="${l.cantidad}" min="1" max="1000" required></div>
+      <button type="button" class="secundario quitar" onclick="quitarLinea(this)">Quitar</button>
+    </div>
+  </div>
+  <template id="nuevaLinea">
+    <div class="linea">
+      <div><label>Producto</label><select name="productoId" required>
+        <option th:each="p:${productos}" th:value="${p.id}" th:text="|${p.nombre} · ${p.codigo} · ${p.precio}|">Producto</option>
+      </select></div>
+      <div><label>Cantidad</label><input name="cantidad" type="number" value="1" min="1" max="1000" required></div>
+      <button type="button" class="secundario quitar" onclick="quitarLinea(this)">Quitar</button>
+    </div>
+  </template>
+  <p><button class="secundario" type="button" onclick="agregarLinea()">+ Agregar producto</button></p>
+  <p class="nota">Los impuestos se estiman al 8% y el flete al 2.5% del subtotal. Estos cálculos no representan tarifas fiscales reales.</p>
+  <button type="submit" th:text="${modoEditar} ? 'Guardar cambios' : 'Registrar pedido'">Registrar pedido</button>
+</form>
+</div>
+</main>
+<script>
+function agregarLinea() {
+  const padre = document.getElementById('lineas');
+  if (padre.children.length >= 15) { alert('Máximo 15 líneas'); return; }
+  padre.appendChild(document.getElementById('nuevaLinea').content.cloneNode(true));
+}
+function quitarLinea(btn) {
+  const padre = document.getElementById('lineas');
+  if (padre.children.length === 1) { alert('El pedido necesita al menos un producto'); return; }
+  btn.closest('.linea').remove();
+}
+</script>
+</body></html>

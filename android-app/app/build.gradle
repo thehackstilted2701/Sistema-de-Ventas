@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.proyecto5.ventas.movil'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.proyecto5.ventas.movil'
+        minSdk 26
+        targetSdk 35 // HTTP permitido únicamente para el uso en una red local de confianza.
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

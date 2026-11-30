@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Nuevo producto - AdventureWorks</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #183153;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .formulario {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        button {
+            background: #183153;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 13px 24px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        a {
+            color: #183153;
+        }
+
+        @media (max-width: 600px) {
+            .fila {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Registrar nuevo producto</h1>
+    <p>Sistema de Ventas - AdventureWorks</p>
+</header>
+
+<main>
+
+    <p><a href="/productos">Volver al catálogo</a></p>
+
+    <div class="formulario">
+
+        <h2>Datos del producto</h2>
+
+<p th:if="${error}"
+   th:text="${error}"
+   style="
+       background: #ffe5e5;
+       color: #a32020;
+       padding: 12px;
+       border-radius: 6px;
+   ">
+</p>
+
+        <form method="post" action="/productos/guardar">
+
+            <div class="campo">
+                <label>Nombre del producto</label>
+                <input type="text" name="nombre"
+                       maxlength="50" required>
+            </div>
+
+            <div class="campo">
+                <label>Código del producto</label>
+                <input type="text" name="codigo"
+                       maxlength="25" required>
+            </div>
+
+            <div class="fila">
+                <div class="campo">
+                    <label>Stock de seguridad</label>
+                    <input type="number" name="stockSeguridad"
+                           min="1" max="32767" required>
+                </div>
+
+                <div class="campo">
+                    <label>Punto de reorden</label>
+                    <input type="number" name="puntoReorden"
+                           min="1" max="32767" required>
+                </div>
+            </div>
+
+            <div class="fila">
+                <div class="campo">
+                    <label>Costo estándar</label>
+                    <input type="number" name="costo"
+                           min="0" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label>Precio de venta</label>
+                    <input type="number" name="precio"
+                           min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="fila">
+                <div class="campo">
+                    <label>Días de fabricación</label>
+                    <input type="number" name="diasFabricacion"
+                           min="0" required>
+                </div>
+
+                <div class="campo">
+                    <label>Fecha de inicio de venta</label>
+                    <input type="date" name="fechaVenta"
+                           required>
+                </div>
+            </div>
+
+            <button type="submit" >
+                Guardar producto
+            </button>
+
+
+        </form>
+    </div>
+
+</main>
+
+</body>
+</html>
